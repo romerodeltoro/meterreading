@@ -1,0 +1,23 @@
+### Создание счётчика электроэнергии
+POST http://localhost:8080/api/v1/meters
+Content-Type: application/json
+
+{
+  "type": "ELECTRICITY",
+  "name": "Основной",
+  "serialNumber": "EL-001",
+  "tariff": 5.38
+}
+
+### Создание счётчика холодной воды
+POST http://localhost:8080/api/v1/meters
+Content-Type: application/json
+
+{
+  "type": "COLD_WATER",
+  "name": "Кухня",
+  "tariff": 45.90
+}
+
+### Получить все счётчики
+GET http://localhost:8080/api/v1/meters
