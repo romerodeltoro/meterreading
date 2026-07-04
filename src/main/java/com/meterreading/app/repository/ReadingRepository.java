@@ -1,4 +1,3 @@
-// ReadingRepository.java
 package com.meterreading.app.repository;
 
 import com.meterreading.app.entity.Reading;
@@ -12,28 +11,17 @@ import java.util.UUID;
 
 public interface ReadingRepository extends JpaRepository<Reading, UUID> {
 
-    // Все показания счетчика, отсортированные по дате
     List<Reading> findByMeterIdOrderByReadingDateAsc(UUID meterId);
 
-    // Последнее показание счетчика
-    Optional<Reading> findTopByMeterIdOrderByReadingDateDesc(UUID meterId);
+    Optional<Reading> findByMeterIdAndReadingDate(UUID meterId, LocalDate readingDate);
 
-    // Показания за период
-    @Query("SELECT r FROM Reading r WHERE r.meter.id = :meterId " +
-            "AND r.readingDate BETWEEN :startDate AND :endDate " +
-            "ORDER BY r.readingDate ASC")
-    List<Reading> findByMeterIdAndPeriod(
-            @Param("meterId") UUID meterId,
-            @Param("startDate") LocalDate startDate,
-            @Param("endDate") LocalDate endDate
-    );
-
-    // Предыдущее показание перед определенной датой
     @Query("SELECT r FROM Reading r WHERE r.meter.id = :meterId " +
             "AND r.readingDate < :beforeDate " +
-            "ORDER BY r.readingDate DESC LIMIT 1")
-    Optional<Reading> findPreviousReading(
-            @Param("meterId") UUID meterId,
-            @Param("beforeDate") LocalDate beforeDate
-    );
+            "ORDER BY r.readingDate DESC, r.createdAt DESC LIMIT 1")
+    Optional<Reading> findPreviousReading(@Param("meterId") UUID meterId,
+                                          @Param("beforeDate") LocalDate beforeDate);
+
+    List<Reading> findByMeterIdAndReadingDateAfterOrderByReadingDateAsc(UUID meterId, LocalDate afterDate);
+
+    Optional<Reading> findTopByMeterIdOrderByReadingDateDesc(UUID meterId);
 }

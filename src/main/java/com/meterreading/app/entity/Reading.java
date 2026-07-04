@@ -32,6 +32,22 @@ public class Reading {
     @Column(name = "reading_date", nullable = false)
     private LocalDate readingDate;
 
+    @Column(name = "consumption", precision = 12, scale = 2)
+    private BigDecimal consumption;
+
+    @Column(name = "tariff", precision = 10, scale = 2)
+    private BigDecimal tariff;
+
+    @Column(name = "cost", precision = 12, scale = 2)
+    private BigDecimal cost;
+
+    /**
+     * Ссылка на тариф, по которому рассчитана стоимость.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tariff_id")
+    private TariffHistory tariffHistory;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

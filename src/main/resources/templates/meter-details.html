@@ -5,6 +5,154 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="'Счётчик: ' + ${meter.name}">Детали счётчика</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Обёртка страницы */
+        .page-wrapper {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        /* Левая фиксированная колонка */
+        .left-column {
+            width: 33.333%;
+            flex-shrink: 0;
+            position: sticky;
+            top: 20px;
+        }
+
+        /* Правая колонка с историей */
+        .right-column {
+            width: 66.666%;
+            flex-shrink: 0;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+        }
+
+        .modal .close {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #888;
+            padding: 0;
+            width: auto;
+        }
+
+        .modal .close:hover {
+            color: #333;
+        }
+
+        /* Список тарифов */
+        .tariff-list {
+            margin-top: 15px;
+        }
+
+        .tariff-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tariff-item:last-child {
+            border-bottom: none;
+        }
+
+        .tariff-item .tariff-info {
+            flex: 1;
+        }
+
+        .tariff-item .tariff-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .tariff-item .tariff-date {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .badge-default {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            margin-left: 5px;
+        }
+
+        .tariff-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .tariff-actions button {
+            padding: 5px 10px;
+            font-size: 0.8em;
+            border-radius: 4px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            border-radius: 6px;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+
+        .btn-outline:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        /* Адаптив для мобильных */
+        @media (max-width: 768px) {
+            .page-wrapper {
+                flex-direction: column;
+            }
+            .left-column, .right-column {
+                width: 100%;
+            }
+            .left-column {
+                position: static;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -13,9 +161,10 @@
 
 <div th:if="${success}" class="success" th:text="${success}"></div>
 
-<div class="row">
- <!-- Правая колонка: внесение показаний -->
-    <div class="col-4">
+<div class="page-wrapper">
+    <!-- ========== ЛЕВАЯ КОЛОНКА ========== -->
+    <div class="left-column">
+        <!-- Внести показания -->
         <div class="reading-form">
             <h2>✏️ Внести показания</h2>
             <form th:action="@{/web/meters/{id}/readings(id=${meter.id})}" method="post">
@@ -25,55 +174,99 @@
                 <label>Показание:</label>
                 <input type="number" step="0.01" name="value" placeholder="Текущее значение" required>
 
-                <button type="submit">Сохранить показание</button>
+                <label>Тариф:</label>
+                <select name="tariffId">
+                    <option value="">По умолчанию</option>
+                    <option th:each="t : ${tariffs}"
+                            th:value="${t.id}"
+                            th:selected="${t.isDefault}"
+                            th:text="${t.tariff} + ' — с ' + ${t.startDate} + (${t.isDefault} ? ' [по умолч.]' : '')">
+                    </option>
+                </select>
+
+                <button type="submit" class="full-width">Сохранить показание</button>
             </form>
+        </div>
+
+        <!-- Информация -->
+        <div class="info-block" style="margin-top: 20px;">
+            <h2>📋 Информация</h2>
+            <div class="param">
+                <div class="param-label">Тип</div>
+                <div class="param-value" th:text="${meter.type}"></div>
+            </div>
+            <div class="param">
+                <div class="param-label">Текущий тариф</div>
+                <div class="param-value" th:text="${meter.currentTariff} + ' руб.'"></div>
+            </div>
+            <div th:if="${meter.currentWaterDisposalTariff != null}" class="param">
+                <div class="param-label">Тариф водоотведения</div>
+                <div class="param-value" th:text="${meter.currentWaterDisposalTariff} + ' руб.'"></div>
+            </div>
+            <div th:if="${meter.serialNumber != null}" class="param">
+                <div class="param-label">Номер счётчика</div>
+                <div class="param-value" th:text="${meter.serialNumber}"></div>
+            </div>
+
+            <!-- Статистика -->
+            <div th:if="${stats != null}" class="summary-stats">
+                <h3>📊 Общая статистика</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Потреблено всего:</span>
+                    <span class="stat-value" th:text="${stats.totalConsumption}"></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Общая стоимость:</span>
+                    <span class="stat-value" th:text="${stats.totalCost} + ' руб.'"></span>
+                </div>
+            </div>
+
+            <!-- Управление тарифами -->
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                <button class="btn-outline btn-sm full-width" onclick="openTariffModal()">
+                    ⚙️ Управление тарифами
+                </button>
+            </div>
+
+            <!-- Список тарифов -->
+            <div class="tariff-list" th:if="${!tariffs.isEmpty()}">
+                <div th:each="t : ${tariffs}" class="tariff-item">
+                    <div class="tariff-info">
+                        <div class="tariff-value">
+                            <span th:text="${t.tariff} + ' руб.'"></span>
+                            <span th:if="${t.waterDisposalTariff != null}"
+                                  th:text="' + ' + ${t.waterDisposalTariff} + ' руб. (водоотв.)'"></span>
+                            <span th:if="${t.isDefault}" class="badge-default">по умолч.</span>
+                        </div>
+                        <div class="tariff-date" th:text="'с ' + ${t.startDate}"></div>
+                    </div>
+                    <div class="tariff-actions">
+                        <form th:if="${!t.isDefault}"
+                              th:action="@{/web/meters/{mid}/tariffs/{tid}/default(mid=${meter.id}, tid=${t.id})}"
+                              method="post">
+                            <button type="submit" class="btn-outline" style="font-size: 0.75em;">По умолч.</button>
+                        </form>
+                        <form th:action="@{/web/meters/{mid}/tariffs/{tid}/delete(mid=${meter.id}, tid=${t.id})}"
+                              method="post"
+                              onsubmit="return confirm('Удалить тариф?')">
+                            <button type="submit" class="delete" style="font-size: 0.75em; padding: 5px 10px;">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Удаление счётчика -->
+            <div class="delete-section">
+                <form th:action="@{/web/meters/{id}/delete(id=${meter.id})}" method="post"
+                      onsubmit="return confirm('Удалить счётчик и все показания?')">
+                    <button type="submit" class="delete full-width">🗑️ Удалить счётчик</button>
+                </form>
+            </div>
         </div>
     </div>
 
-    <div class="col-4"></div>
-<!-- Левая колонка: информация о счётчике -->
-    <div class="col-4">
-    <div class="info-block">
-        <h2>📋 Информация</h2>
-        <div class="param">
-            <div class="param-label">Тип</div>
-            <div class="param-value" th:text="${meter.type}"></div>
-        </div>
-        <div class="param">
-            <div class="param-label">Текущий тариф</div>
-            <div class="param-value" th:text="${meter.currentTariff} + ' руб.'"></div>
-        </div>
-        <div th:if="${meter.serialNumber != null}" class="param">
-            <div class="param-label">Номер счётчика</div>
-            <div class="param-value" th:text="${meter.serialNumber}"></div>
-        </div>
-
-        <div th:if="${stats != null}" class="summary-stats">
-            <h3>📊 Общая статистика</h3>
-            <div class="stat-item">
-                <span class="stat-label">Потреблено всего:</span>
-                <span class="stat-value" th:text="${stats.totalConsumption}"></span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">Общая стоимость:</span>
-                <span class="stat-value" th:text="${stats.totalCost} + ' руб.'"></span>
-            </div>
-        </div>
-
-        <!-- Удаление -->
-        <div class="delete-section">
-            <form th:action="@{/web/meters/{id}/delete(id=${meter.id})}" method="post"
-                  onsubmit="return confirm('Удалить счётчик и все показания?')">
-                <button type="submit" class="delete">🗑️ Удалить счётчик</button>
-            </form>
-        </div>
-    </div>
-</div>
-</div>
-
-<!-- История показаний — по центру на 8 колонок -->
-<div class="row" style="justify-content: center; margin-top: 20px;">
-    <div class="col-12">
+    <!-- ========== ПРАВАЯ КОЛОНКА ========== -->
+    <div class="right-column">
         <div class="history-block">
             <h2>📜 История показаний</h2>
 
@@ -106,6 +299,50 @@
         </div>
     </div>
 </div>
+
+<!-- Модальное окно: Добавить тариф -->
+<div id="tariffModal" class="modal-overlay">
+    <div class="modal">
+        <button class="close" onclick="closeTariffModal()">&times;</button>
+        <h2>Добавить тариф</h2>
+        <form th:action="@{/web/meters/{id}/tariffs(id=${meter.id})}" method="post">
+            <label>Тариф (руб.):</label>
+            <input type="number" step="0.01" name="tariff" placeholder="0.00" required>
+
+            <label id="wdLabel" th:style="${meter.type == 'COLD_WATER' || meter.type == 'HOT_WATER'} ? '' : 'display:none'">
+                Тариф водоотведения (руб.):
+            </label>
+            <input type="number" step="0.01" name="waterDisposalTariff" placeholder="0.00"
+                   th:style="${meter.type == 'COLD_WATER' || meter.type == 'HOT_WATER'} ? '' : 'display:none'">
+
+            <label>Дата начала действия:</label>
+            <input type="date" name="startDate" required>
+
+            <label style="margin-top: 10px;">
+                <input type="checkbox" name="isDefault" value="true">
+                Сделать тарифом по умолчанию
+            </label>
+
+            <button type="submit" class="full-width" style="margin-top: 15px;">Добавить тариф</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openTariffModal() {
+        document.getElementById('tariffModal').classList.add('show');
+    }
+
+    function closeTariffModal() {
+        document.getElementById('tariffModal').classList.remove('show');
+    }
+
+    document.getElementById('tariffModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeTariffModal();
+        }
+    });
+</script>
 
 </body>
 </html>

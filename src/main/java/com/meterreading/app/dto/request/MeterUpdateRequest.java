@@ -16,4 +16,8 @@ public class MeterUpdateRequest {
     @DecimalMin(value = "0.01")
     @Digits(integer = 8, fraction = 2)
     private BigDecimal newTariff;
+
+    @DecimalMin(value = "0.01")
+    @Digits(integer = 8, fraction = 2)
+    private BigDecimal newWaterDisposalTariff;
 }

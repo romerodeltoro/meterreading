@@ -23,11 +23,23 @@ public class TariffHistory {
     @JoinColumn(name = "meter_id", nullable = false)
     private Meter meter;
 
-    @Column(name = "tariff", nullable = false, precision = 10, scale = 2)
+    @Column(name = "tariff", precision = 10, scale = 2)
     private BigDecimal tariff;
+
+    @Column(name = "water_disposal_tariff", precision = 10, scale = 2)
+    private BigDecimal waterDisposalTariff;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
+
+    /**
+     * Флаг тарифа по умолчанию.
+     * Используется для автоматического выбора при внесении показаний.
+     * Только один тариф для счётчика может быть дефолтным.
+     */
+    @Column(name = "is_default", nullable = false)
+    @Builder.Default
+    private Boolean isDefault = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

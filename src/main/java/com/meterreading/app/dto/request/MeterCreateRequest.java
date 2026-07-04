@@ -18,8 +18,19 @@ public class MeterCreateRequest {
     @Size(max = 50)
     private String serialNumber;
 
-    @NotNull(message = "Начальный тариф обязателен")
+    /**
+     * Основной тариф (для всех типов).
+     * Для воды — тариф водоснабжения.
+     */
+    @NotNull(message = "Тариф обязателен")
     @DecimalMin(value = "0.01")
     @Digits(integer = 8, fraction = 2)
     private BigDecimal initialTariff;
+
+    /**
+     * Тариф водоотведения (только для COLD_WATER и HOT_WATER).
+     */
+    @DecimalMin(value = "0.01")
+    @Digits(integer = 8, fraction = 2)
+    private BigDecimal initialWaterDisposalTariff;
 }

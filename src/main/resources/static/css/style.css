@@ -399,3 +399,123 @@ tr:hover td {
     padding-top: 15px;
     border-top: 1px solid #eee;
 }
+
+/* Модальное окно */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.modal {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.modal h2 {
+    margin-bottom: 20px;
+}
+
+.modal .close {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+    color: #888;
+    padding: 0;
+    width: auto;
+}
+
+.modal .close:hover {
+    color: #333;
+}
+
+/* Список тарифов */
+.tariff-list {
+    margin-top: 15px;
+}
+
+.tariff-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.tariff-item:last-child {
+    border-bottom: none;
+}
+
+.tariff-item .tariff-info {
+    flex: 1;
+}
+
+.tariff-item .tariff-value {
+    font-weight: bold;
+    color: #333;
+}
+
+.tariff-item .tariff-date {
+    font-size: 0.85em;
+    color: #888;
+}
+
+.tariff-item .badge-default {
+    display: inline-block;
+    background: #d4edda;
+    color: #155724;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.75em;
+    margin-left: 5px;
+}
+
+.tariff-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.tariff-actions button {
+    padding: 5px 10px;
+    font-size: 0.8em;
+    border-radius: 4px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85em;
+    border-radius: 6px;
+}
+
+.btn-outline {
+    background: white;
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+.btn-outline:hover {
+    background: #007bff;
+    color: white;
+}
+
+.water-tariffs {
+    display: none;
+}
+.water-tariffs.show {
+    display: block;
+}
