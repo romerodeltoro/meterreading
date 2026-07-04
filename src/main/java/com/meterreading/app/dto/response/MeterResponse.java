@@ -13,5 +13,5 @@ public class MeterResponse {
     private MeterType type;
     private String name;
     private String serialNumber;
-    private BigDecimal tariff;
+    private BigDecimal currentTariff;
 }

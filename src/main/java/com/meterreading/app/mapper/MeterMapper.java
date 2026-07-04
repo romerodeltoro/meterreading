@@ -6,6 +6,8 @@ import com.meterreading.app.dto.response.MeterResponse;
 import com.meterreading.app.entity.Meter;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+
 @Component
 public class MeterMapper {
 
@@ -14,17 +16,16 @@ public class MeterMapper {
                 .type(request.getType())
                 .name(request.getName())
                 .serialNumber(request.getSerialNumber())
-                .tariff(request.getTariff())
                 .build();
     }
 
-    public MeterResponse toResponse(Meter meter) {
+    public MeterResponse toResponse(Meter meter, BigDecimal currentTariff) {
         return MeterResponse.builder()
                 .id(meter.getId())
                 .type(meter.getType())
                 .name(meter.getName())
                 .serialNumber(meter.getSerialNumber())
-                .tariff(meter.getTariff())
+                .currentTariff(currentTariff)
                 .build();
     }
 
@@ -34,9 +35,6 @@ public class MeterMapper {
         }
         if (request.getSerialNumber() != null) {
             meter.setSerialNumber(request.getSerialNumber());
-        }
-        if (request.getTariff() != null) {
-            meter.setTariff(request.getTariff());
         }
     }
 }

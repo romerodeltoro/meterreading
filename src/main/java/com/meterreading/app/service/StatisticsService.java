@@ -4,9 +4,11 @@ import com.meterreading.app.dto.response.MeterStatisticsResponse;
 import com.meterreading.app.dto.response.MeterStatisticsResponse.MonthlyStat;
 import com.meterreading.app.entity.Meter;
 import com.meterreading.app.entity.Reading;
+import com.meterreading.app.entity.TariffHistory;
 import com.meterreading.app.exception.MeterNotFoundException;
 import com.meterreading.app.repository.MeterRepository;
 import com.meterreading.app.repository.ReadingRepository;
+import com.meterreading.app.repository.TariffHistoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,7 @@ public class StatisticsService {
 
     private final MeterRepository meterRepository;
     private final ReadingRepository readingRepository;
+    private final TariffHistoryRepository tariffHistoryRepository;
 
     /**
      * Получить статистику по всем счетчикам.
@@ -56,7 +59,14 @@ public class StatisticsService {
             if (previousReading != null) {
                 BigDecimal consumption = reading.getValue()
                         .subtract(previousReading.getValue());
-                BigDecimal cost = consumption.multiply(meter.getTariff());
+
+                // Берём тариф, актуальный на дату показания
+                BigDecimal tariff = tariffHistoryRepository
+                        .findActiveTariff(meter.getId(), reading.getReadingDate())
+                        .map(TariffHistory::getTariff)
+                        .orElse(BigDecimal.ZERO);
+
+                BigDecimal cost = consumption.multiply(tariff);
 
                 totalConsumption = totalConsumption.add(consumption);
                 totalCost = totalCost.add(cost);

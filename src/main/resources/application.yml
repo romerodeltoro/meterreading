@@ -4,6 +4,10 @@ spring:
     username: meter_user
     password: meter_pass
     driver-class-name: org.postgresql.Driver
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
 
   jpa:
     hibernate:

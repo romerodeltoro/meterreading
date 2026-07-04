@@ -2,7 +2,6 @@ package com.meterreading.app.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,9 +29,6 @@ public class Meter {
     @Column(name = "serial_number", length = 50)
     private String serialNumber;
 
-    @Column(name = "tariff", nullable = false, precision = 10, scale = 2)
-    private BigDecimal tariff;
-
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -40,8 +36,14 @@ public class Meter {
     @OrderBy("readingDate DESC")
     private List<Reading> readings = new ArrayList<>();
 
+    @OneToMany(mappedBy = "meter", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("startDate DESC")
+    private List<TariffHistory> tariffHistory = new ArrayList<>();
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
     }
+
+
 }

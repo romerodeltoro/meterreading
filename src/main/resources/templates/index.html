@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учёт показаний</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<h1>⏱️ Мои счётчики</h1>
+
+<div th:if="${success}" class="success" th:text="${success}"></div>
+
+<!-- Случай: нет ни одного счётчика — показываем empty-state -->
+<div th:if="${meters.isEmpty()}" class="empty-state">
+    <h2>У вас пока нет счётчиков</h2>
+    <p>Добавьте первый счётчик, чтобы начать вести учёт показаний</p>
+    <a href="/web/meters/new">➕ Добавить счётчик</a>
+</div>
+
+<!-- Случай: счётчики есть — показываем карточки + блок добавления -->
+<div th:if="${!meters.isEmpty()}" class="row">
+    <!-- Карточки счётчиков -->
+    <div th:each="meter : ${meters}" class="col-6">
+        <div class="meter-card">
+            <h3 th:text="${meter.name}"></h3>
+            <div class="type" th:text="${meter.type}"></div>
+            <p class="tariff">Тариф: <strong th:text="${meter.currentTariff} + ' руб.'"></strong></p>
+            <a th:href="@{/web/meters/{id}(id=${meter.id})}">📋 Показания</a>
+        </div>
+    </div>
+
+    <!-- Блок "Добавить счётчик" -->
+    <div class="col-6">
+        <div class="add-meter-block">
+            <h3>➕ Новый счётчик</h3>
+            <a href="/web/meters/new">Добавить счётчик</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

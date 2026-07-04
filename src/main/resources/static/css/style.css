@@ -1,0 +1,401 @@
+/* ============================================ */
+/* БАЗОВЫЕ СТИЛИ                                 */
+/* ============================================ */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #f5f5f5;
+    color: #333;
+}
+
+h1 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 1.3em;
+}
+
+a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ============================================ */
+/* УВЕДОМЛЕНИЯ                                   */
+/* ============================================ */
+
+.success {
+    background: #d4edda;
+    color: #155724;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+/* ============================================ */
+/* 12-КОЛОНОЧНАЯ СЕТКА                           */
+/* ============================================ */
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -10px;
+}
+
+.col-2 { width: 16.666%; padding: 0 10px; }
+.col-4 { width: 33.333%; padding: 0 10px; }
+.col-6 { width: 50%; padding: 0 10px; }
+.col-8 { width: 66.666%; padding: 0 10px; }
+.col-12 { width: 100%; padding: 0 10px; }
+
+/* ============================================ */
+/* ССЫЛКА "НАЗАД"                                */
+/* ============================================ */
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #007bff;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* ============================================ */
+/* КАРТОЧКА СЧЁТЧИКА                             */
+/* ============================================ */
+
+.meter-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+}
+
+.meter-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.meter-card h3 {
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.meter-card .type {
+    display: inline-block;
+    background: #e9ecef;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.meter-card .tariff {
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.meter-card a {
+    display: inline-block;
+    background: #007bff;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9em;
+}
+
+.meter-card a:hover {
+    background: #0056b3;
+}
+
+/* ============================================ */
+/* БЛОК "ДОБАВИТЬ СЧЁТЧИК" (НА СТРАНИЦЕ СПИСКА)  */
+/* ============================================ */
+
+.add-meter-block {
+    background: white;
+    border: 2px dashed #007bff;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 160px;
+}
+
+.add-meter-block h3 {
+    color: #007bff;
+    margin-bottom: 12px;
+}
+
+.add-meter-block a {
+    display: inline-block;
+    background: #007bff;
+    color: white;
+    padding: 10px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 1em;
+}
+
+.add-meter-block a:hover {
+    background: #0056b3;
+}
+
+/* ============================================ */
+/* EMPTY STATE (КОГДА НЕТ СЧЁТЧИКОВ)             */
+/* ============================================ */
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.empty-state h2 {
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 24px;
+}
+
+.empty-state a {
+    display: inline-block;
+    background: #007bff;
+    color: white;
+    padding: 12px 30px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 1.1em;
+}
+
+/* ============================================ */
+/* ИНФОРМАЦИОННЫЙ БЛОК                           */
+/* ============================================ */
+
+.info-block {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.info-block .param {
+    margin-bottom: 10px;
+}
+
+.info-block .param-label {
+    color: #888;
+    font-size: 0.85em;
+    margin-bottom: 2px;
+}
+
+.info-block .param-value {
+    font-size: 1.1em;
+    color: #333;
+    font-weight: 500;
+}
+
+.summary-stats {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.summary-stats h3 {
+    margin-bottom: 10px;
+    color: #555;
+    font-size: 1em;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.stat-item .stat-label {
+    color: #888;
+}
+
+.stat-item .stat-value {
+    color: #333;
+    font-weight: bold;
+}
+
+/* ============================================ */
+/* ФОРМЫ                                         */
+/* ============================================ */
+
+form {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+form.max-500 {
+    max-width: 500px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #333;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1em;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+button {
+    background: #007bff;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+button.delete {
+    background: #dc3545;
+}
+
+button.delete:hover {
+    background: #c82333;
+}
+
+button.full-width {
+    width: 100%;
+}
+
+/* ============================================ */
+/* ФОРМА ДОБАВЛЕНИЯ ПОКАЗАНИЙ (КОМПАКТНАЯ)       */
+/* ============================================ */
+
+.reading-form {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.reading-form h2 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 1.3em;
+}
+
+.reading-form input {
+    margin-bottom: 12px;
+}
+
+/* ============================================ */
+/* ТАБЛИЦА                                       */
+/* ============================================ */
+
+.history-block {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.history-block h2 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 1.3em;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border-bottom: 1px solid #eee;
+    padding: 12px 10px;
+    text-align: left;
+}
+
+th {
+    background: #f8f9fa;
+    color: #555;
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+td {
+    color: #333;
+}
+
+tr:hover td {
+    background: #f8f9fa;
+}
+
+.empty-message {
+    text-align: center;
+    color: #888;
+    padding: 30px;
+}
+
+/* ============================================ */
+/* РАЗДЕЛИТЕЛЬ ДЛЯ КНОПКИ УДАЛЕНИЯ               */
+/* ============================================ */
+
+.delete-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}

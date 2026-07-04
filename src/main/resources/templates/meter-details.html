@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Счётчик: ' + ${meter.name}">Детали счётчика</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<a href="/web" class="back-link">← Назад к списку</a>
+<h1 th:text="${meter.name}"></h1>
+
+<div th:if="${success}" class="success" th:text="${success}"></div>
+
+<div class="row">
+ <!-- Правая колонка: внесение показаний -->
+    <div class="col-4">
+        <div class="reading-form">
+            <h2>✏️ Внести показания</h2>
+            <form th:action="@{/web/meters/{id}/readings(id=${meter.id})}" method="post">
+                <label>Дата:</label>
+                <input type="date" name="readingDate" required>
+
+                <label>Показание:</label>
+                <input type="number" step="0.01" name="value" placeholder="Текущее значение" required>
+
+                <button type="submit">Сохранить показание</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-4"></div>
+<!-- Левая колонка: информация о счётчике -->
+    <div class="col-4">
+    <div class="info-block">
+        <h2>📋 Информация</h2>
+        <div class="param">
+            <div class="param-label">Тип</div>
+            <div class="param-value" th:text="${meter.type}"></div>
+        </div>
+        <div class="param">
+            <div class="param-label">Текущий тариф</div>
+            <div class="param-value" th:text="${meter.currentTariff} + ' руб.'"></div>
+        </div>
+        <div th:if="${meter.serialNumber != null}" class="param">
+            <div class="param-label">Номер счётчика</div>
+            <div class="param-value" th:text="${meter.serialNumber}"></div>
+        </div>
+
+        <div th:if="${stats != null}" class="summary-stats">
+            <h3>📊 Общая статистика</h3>
+            <div class="stat-item">
+                <span class="stat-label">Потреблено всего:</span>
+                <span class="stat-value" th:text="${stats.totalConsumption}"></span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Общая стоимость:</span>
+                <span class="stat-value" th:text="${stats.totalCost} + ' руб.'"></span>
+            </div>
+        </div>
+
+        <!-- Удаление -->
+        <div class="delete-section">
+            <form th:action="@{/web/meters/{id}/delete(id=${meter.id})}" method="post"
+                  onsubmit="return confirm('Удалить счётчик и все показания?')">
+                <button type="submit" class="delete">🗑️ Удалить счётчик</button>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- История показаний — по центру на 8 колонок -->
+<div class="row" style="justify-content: center; margin-top: 20px;">
+    <div class="col-12">
+        <div class="history-block">
+            <h2>📜 История показаний</h2>
+
+            <table th:if="${!readings.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Показание</th>
+                    <th>Предыдущее</th>
+                    <th>Потребление</th>
+                    <th>Тариф</th>
+                    <th>Стоимость</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${readings}">
+                    <td th:text="${r.readingDate}"></td>
+                    <td th:text="${r.currentValue}"></td>
+                    <td th:text="${r.previousValue}"></td>
+                    <td th:text="${r.consumption}"></td>
+                    <td th:text="${r.tariff}"></td>
+                    <td th:text="${r.cost}"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${readings.isEmpty()}" class="empty-message">
+                <p>Показаний пока нет. Внесите первое показание.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

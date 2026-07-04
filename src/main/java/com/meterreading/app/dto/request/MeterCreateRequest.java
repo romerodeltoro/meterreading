@@ -15,11 +15,11 @@ public class MeterCreateRequest {
     @Size(max = 100)
     private String name;
 
-    @Size(max = 50, message = "Номер счетчика не должен превышать 50 символов")
+    @Size(max = 50)
     private String serialNumber;
 
-    @NotNull(message = "Тариф обязателен")
-    @DecimalMin(value = "0.01", message = "Тариф должен быть положительным")
+    @NotNull(message = "Начальный тариф обязателен")
+    @DecimalMin(value = "0.01")
     @Digits(integer = 8, fraction = 2)
-    private BigDecimal tariff;
+    private BigDecimal initialTariff;
 }
