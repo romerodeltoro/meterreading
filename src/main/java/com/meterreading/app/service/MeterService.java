@@ -4,15 +4,18 @@ import com.meterreading.app.dto.request.MeterCreateRequest;
 import com.meterreading.app.dto.request.MeterUpdateRequest;
 import com.meterreading.app.dto.response.MeterResponse;
 import com.meterreading.app.entity.Meter;
+import com.meterreading.app.entity.Reading;
 import com.meterreading.app.entity.TariffHistory;
 import com.meterreading.app.entity.MeterType;
 import com.meterreading.app.exception.MeterNotFoundException;
 import com.meterreading.app.repository.MeterRepository;
+import com.meterreading.app.repository.ReadingRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +28,7 @@ import java.util.stream.Collectors;
 public class MeterService {
 
     private final MeterRepository meterRepository;
+    private final ReadingRepository readingRepository;
     private final TariffService tariffService;
 
     public List<MeterResponse> getAllMeters() {
@@ -32,7 +36,11 @@ public class MeterService {
                 .stream()
                 .map(meter -> {
                     var tariff = tariffService.getDefaultTariff(meter.getId());
-                    return toResponse(meter, tariff.orElse(null));
+                    var lastReading = readingRepository
+                            .findTopByMeterIdOrderByReadingDateDesc(meter.getId())
+                            .map(Reading::getValue)
+                            .orElse(null);
+                    return toResponse(meter, tariff.orElse(null), lastReading);
                 })
                 .collect(Collectors.toList());
     }
@@ -40,7 +48,11 @@ public class MeterService {
     public MeterResponse getMeterById(UUID id) {
         Meter meter = findMeterById(id);
         var tariff = tariffService.getDefaultTariff(id);
-        return toResponse(meter, tariff.orElse(null));
+        var lastReading = readingRepository
+                .findTopByMeterIdOrderByReadingDateDesc(id)
+                .map(Reading::getValue)
+                .orElse(null);
+        return toResponse(meter, tariff.orElse(null), lastReading);
     }
 
     @Transactional
@@ -52,7 +64,6 @@ public class MeterService {
                 .build();
         meter = meterRepository.save(meter);
 
-        // Создаём первый тариф, он же дефолтный
         TariffHistory tariff = tariffService.createTariff(
                 meter.getId(),
                 request.getInitialTariff(),
@@ -64,7 +75,7 @@ public class MeterService {
         log.info("Created meter: id={}, tariff={}, waterDisposal={}",
                 meter.getId(), tariff.getTariff(), tariff.getWaterDisposalTariff());
 
-        return toResponse(meter, tariff);
+        return toResponse(meter, tariff, null);
     }
 
     @Transactional
@@ -87,11 +98,19 @@ public class MeterService {
                     LocalDate.now(),
                     true
             );
-            return toResponse(meter, tariff);
+            var lastReading = readingRepository
+                    .findTopByMeterIdOrderByReadingDateDesc(id)
+                    .map(Reading::getValue)
+                    .orElse(null);
+            return toResponse(meter, tariff, lastReading);
         }
 
         var currentTariff = tariffService.getDefaultTariff(id);
-        return toResponse(meter, currentTariff.orElse(null));
+        var lastReading = readingRepository
+                .findTopByMeterIdOrderByReadingDateDesc(id)
+                .map(Reading::getValue)
+                .orElse(null);
+        return toResponse(meter, currentTariff.orElse(null), lastReading);
     }
 
     @Transactional
@@ -109,7 +128,7 @@ public class MeterService {
         return meter.getType() == MeterType.COLD_WATER || meter.getType() == MeterType.HOT_WATER;
     }
 
-    private MeterResponse toResponse(Meter meter, TariffHistory tariff) {
+    private MeterResponse toResponse(Meter meter, TariffHistory tariff, BigDecimal currentReading) {
         return MeterResponse.builder()
                 .id(meter.getId())
                 .type(meter.getType())
@@ -117,6 +136,7 @@ public class MeterService {
                 .serialNumber(meter.getSerialNumber())
                 .currentTariff(tariff != null ? tariff.getTariff() : null)
                 .currentWaterDisposalTariff(tariff != null ? tariff.getWaterDisposalTariff() : null)
+                .currentReading(currentReading)
                 .build();
     }
 }

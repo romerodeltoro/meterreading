@@ -15,4 +15,5 @@ public class MeterResponse {
     private String serialNumber;
     private BigDecimal currentTariff;
     private BigDecimal currentWaterDisposalTariff;
+    private BigDecimal currentReading;
 }
