@@ -1,6 +1,15 @@
+CREATE TABLE IF NOT EXISTS users (
+                                     id              UUID            PRIMARY KEY,
+                                     username        VARCHAR(50)     NOT NULL UNIQUE,
+    password        VARCHAR(255)    NOT NULL,
+    email           VARCHAR(100),
+    created_at      TIMESTAMP       NOT NULL DEFAULT NOW()
+    );
+
 CREATE TABLE IF NOT EXISTS meters (
                                       id              UUID            PRIMARY KEY,
-                                      type            VARCHAR(20)     NOT NULL,
+                                      user_id         UUID            NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type            VARCHAR(20)     NOT NULL,
     name            VARCHAR(100)    NOT NULL,
     serial_number   VARCHAR(50),
     created_at      TIMESTAMP       NOT NULL DEFAULT NOW()
@@ -29,9 +38,6 @@ CREATE TABLE IF NOT EXISTS readings (
     CONSTRAINT uq_meter_date UNIQUE (meter_id, reading_date)
     );
 
-CREATE INDEX IF NOT EXISTS idx_readings_meter_date
-    ON readings(meter_id, reading_date);
-CREATE INDEX IF NOT EXISTS idx_tariff_history_meter_date
-    ON tariff_history(meter_id, start_date);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_tariff_default
-    ON tariff_history(meter_id, is_default) WHERE is_default = TRUE;
+CREATE INDEX IF NOT EXISTS idx_readings_meter_date ON readings(meter_id, reading_date);
+CREATE INDEX IF NOT EXISTS idx_tariff_history_meter_date ON tariff_history(meter_id, start_date);
+CREATE INDEX IF NOT EXISTS idx_meters_user_id ON meters(user_id);

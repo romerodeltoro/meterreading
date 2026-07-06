@@ -19,6 +19,10 @@ public class Meter {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false, length = 20)
     private MeterType type;
@@ -44,6 +48,4 @@ public class Meter {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
     }
-
-
 }
