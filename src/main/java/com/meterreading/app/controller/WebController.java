@@ -50,10 +50,22 @@ public class WebController {
                                @AuthenticationPrincipal UserDetails userDetails,
                                Model model) {
         User user = getCurrentUser(userDetails);
-        model.addAttribute("meter", meterService.getMeterById(id, user.getId()));
-        model.addAttribute("readings", readingService.getReadingHistory(id));
-        model.addAttribute("stats", statisticsService.getStatisticsByMeterId(id));
-        model.addAttribute("tariffs", tariffService.getTariffs(id));
+        var meter = meterService.getMeterById(id, user.getId());
+        var readings = readingService.getReadingHistory(id);
+        var stats = statisticsService.getStatisticsByMeterId(id);
+        var tariffs = tariffService.getTariffs(id);
+
+        model.addAttribute("meter", meter);
+        model.addAttribute("readings", readings);
+        model.addAttribute("stats", stats);
+        model.addAttribute("tariffs", tariffs);
+
+        // Даты первого и последнего показания
+        if (!readings.isEmpty()) {
+            model.addAttribute("firstReadingDate", readings.get(0).getReadingDate());
+            model.addAttribute("lastReadingDate", readings.get(readings.size() - 1).getReadingDate());
+        }
+
         return "meter-details";
     }
 
@@ -85,4 +97,13 @@ public class WebController {
         redirectAttributes.addFlashAttribute("success", "Счётчик удалён");
         return "redirect:/web";
     }
+
+    @GetMapping("/profile")
+    public String profile(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+        User user = userService.findByUsername(userDetails.getUsername());
+        model.addAttribute("user", user);
+        return "profile";
+    }
+
+
 }

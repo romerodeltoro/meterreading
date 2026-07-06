@@ -26,8 +26,12 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@RequestParam String username,
                            @RequestParam String password,
-                           @RequestParam(required = false) String email,
+                           @RequestParam String email,
                            RedirectAttributes redirectAttributes) {
+        if (email == null || email.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Email обязателен");
+            return "redirect:/register";
+        }
         try {
             userService.register(username, password, email);
             redirectAttributes.addFlashAttribute("success", "Регистрация успешна. Войдите в систему.");
@@ -36,5 +40,10 @@ public class AuthController {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/register";
         }
+    }
+
+    @GetMapping("/forgot-password")
+    public String forgotPasswordPage() {
+        return "forgot-password";
     }
 }

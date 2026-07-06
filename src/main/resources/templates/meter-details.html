@@ -4,180 +4,234 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="'Счётчик: ' + ${meter.name}">Детали счётчика</title>
-    <!-- Bootstrap 5 -->
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <!-- Наши стили -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 </head>
-<body class="p-4">
+<!-- Навбар -->
 
+<body>
+<!-- Навбар -->
+<nav class="navbar-phoenix mb-4">
+    <div class="navbar-inner">
+        <a href="/web" class="navbar-brand-phoenix text-decoration-none">
+            <i class="bi bi-speedometer"></i> Учёт показаний
+        </a>
+        <div class="dropdown">
+            <button class="user-avatar dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span th:text="${#authentication.name.substring(0, 1).toUpperCase()}">U</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-phoenix">
+                <li>
+                    <a href="/web/profile" class="dropdown-item">
+                        <i class="bi bi-person"></i> Профиль
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form th:action="@{/logout}" method="post" class="mb-0">
+                        <button type="submit" class="dropdown-item">
+                            <i class="bi bi-box-arrow-right"></i> Выйти
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- Шапка -->
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <a href="/web" class="btn btn-link text-decoration-none">← Назад к списку</a>
-    <form th:action="@{/logout}" method="post" class="mb-0">
-        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right"></i> Выйти</button>
-    </form>
+    <a href="/web" class="btn btn-link text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Назад к списку
+    </a>
+
 </div>
-<h1 class="mb-3" th:text="${meter.name}"></h1>
 
 <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
 
-<div class="page-wrapper">
+<!-- Заголовок с бейджем на одном уровне -->
+<div class="d-flex align-items-center gap-3 mb-4">
+    <h1 class="fw-bold mb-0" th:text="${meter.name}"></h1>
+    <span th:if="${meter.type.name() == 'ELECTRICITY'}" class="badge badge-phoenix badge-phoenix-secondary fs-2">Электричество</span>
+    <span th:if="${meter.type.name() == 'GAS'}" class="badge badge-phoenix badge-phoenix-warning fs-2">Газ</span>
+    <span th:if="${meter.type.name() == 'COLD_WATER'}" class="badge badge-phoenix badge-phoenix-info fs-2">Холодная вода</span>
+    <span th:if="${meter.type.name() == 'HOT_WATER'}" class="badge badge-phoenix badge-phoenix-danger fs-2">Горячая вода</span>
+</div>
+
+<div class="page-wrapper-phoenix">
     <!-- ========== ЛЕВАЯ КОЛОНКА ========== -->
-    <div class="left-column">
-        <!-- Внести показания -->
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-pencil-square"></i> Внести показания</h5>
-                <form th:action="@{/web/meters/{id}/readings(id=${meter.id})}" method="post">
-                    <div class="mb-2">
-                        <label class="form-label">Дата</label>
-                        <input type="date" name="readingDate" class="form-control" required>
+    <div class="left-column-phoenix">
+        <!-- Информация -->
+        <div class="info-block-phoenix">
+            <h5 class="fw-bold mb-3">Информация</h5>
+
+            <div class="info-row">
+                <span class="info-label">Первое показание</span>
+                <span class="info-value" th:text="${firstReadingDate != null ? firstReadingDate : '—'}"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Последнее показание</span>
+                <span class="info-value" th:text="${lastReadingDate != null ? lastReadingDate : '—'}"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Тариф</span>
+                <span class="info-value">
+                        <span th:text="${meter.currentTariff} + ' руб.'"></span>
+                        <span th:if="${meter.currentWaterDisposalTariff != null}"
+                              th:text="' + ' + ${meter.currentWaterDisposalTariff} + ' руб. (водоотв.)'"></span>
+                    </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Общая стоимость</span>
+                <span class="info-value" th:text="${stats != null ? stats.totalCost + ' руб.' : '—'}"></span>
+            </div>
+
+            <div th:if="${meter.serialNumber != null and !meter.serialNumber.isEmpty()}" class="info-row">
+                <span class="info-label">Номер счётчика</span>
+                <span class="info-value" th:text="${meter.serialNumber}"></span>
+            </div>
+
+            <!-- Управление тарифами -->
+            <div class="mt-3 pt-3 border-top">
+                <button class="btn btn-phoenix-outline-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#tariffModal">
+                    <i class="bi bi-gear"></i> Управление тарифами
+                </button>
+            </div>
+
+            <!-- Список тарифов -->
+            <div th:if="${!tariffs.isEmpty()}" class="mt-3">
+                <div th:each="t : ${tariffs}" class="d-flex justify-content-between align-items-center py-2 tariff-item">
+                    <div>
+                        <div class="tariff-value">
+                            <span th:text="${t.tariff} + ' руб.'"></span>
+                            <span th:if="${t.waterDisposalTariff != null}"
+                                  th:text="' + ' + ${t.waterDisposalTariff} + ' руб. (водоотв.)'"></span>
+                            <span th:if="${t.isDefault}" class="badge bg-success ms-1">по умолч.</span>
+                        </div>
+                        <div class="tariff-date" th:text="'с ' + ${t.startDate}"></div>
                     </div>
-                    <div class="mb-2">
-                        <label class="form-label">Показание</label>
-                        <input type="number"
-                               th:step="${meter.type.name() == 'ELECTRICITY'} ? '0.1' : '1'"
-                               name="value" class="form-control"
-                               placeholder="Текущее значение" required>
+                    <div class="d-flex gap-1">
+                        <form th:if="${!t.isDefault}"
+                              th:action="@{/web/meters/{mid}/tariffs/{tid}/default(mid=${meter.id}, tid=${t.id})}"
+                              method="post">
+                            <button class="btn btn-outline-secondary btn-sm">По умолч.</button>
+                        </form>
+                        <form th:action="@{/web/meters/{mid}/tariffs/{tid}/delete(mid=${meter.id}, tid=${t.id})}"
+                              method="post"
+                              onsubmit="return confirm('Удалить тариф?')">
+                            <button class="btn btn-outline-danger btn-sm">Удалить</button>
+                        </form>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Тариф</label>
-                        <select name="tariffId" class="form-select">
-                            <option value="">По умолчанию</option>
-                            <option th:each="t : ${tariffs}"
-                                    th:value="${t.id}"
-                                    th:selected="${t.isDefault}"
-                                    th:text="${t.tariff} + ' — с ' + ${t.startDate} + (${t.isDefault} ? ' [по умолч.]' : '')">
-                            </option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Сохранить показание</button>
+                </div>
+            </div>
+
+            <!-- Удаление -->
+            <div class="mt-3 pt-3 border-top">
+                <form th:action="@{/web/meters/{id}/delete(id=${meter.id})}" method="post"
+                      onsubmit="return confirm('Удалить счётчик и все показания?')">
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                        <i class="bi bi-trash"></i> Удалить счётчик
+                    </button>
                 </form>
             </div>
         </div>
 
-        <!-- Информация -->
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-info-circle"></i> Информация</h5>
-                <p class="mb-1"><small class="text-muted">Тип</small><br>
-                    <strong th:text="${meter.type}"></strong></p>
-                <p class="mb-1"><small class="text-muted">Текущий тариф</small><br>
-                    <strong th:text="${meter.currentTariff} + ' руб.'"></strong></p>
-                <p th:if="${meter.currentWaterDisposalTariff != null}" class="mb-1">
-                    <small class="text-muted">Тариф водоотведения</small><br>
-                    <strong th:text="${meter.currentWaterDisposalTariff} + ' руб.'"></strong></p>
-                <p th:if="${meter.serialNumber != null}" class="mb-1">
-                    <small class="text-muted">Номер счётчика</small><br>
-                    <strong th:text="${meter.serialNumber}"></strong></p>
-
-                <!-- Статистика -->
-                <div th:if="${stats != null}" class="border-top pt-2 mt-3">
-                    <h6><i class="bi bi-graph-up"></i> Общая статистика</h6>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Потреблено всего:</span>
-                        <strong th:text="${stats.totalConsumption}"></strong>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Общая стоимость:</span>
-                        <strong th:text="${stats.totalCost} + ' руб.'"></strong>
-                    </div>
+        <!-- Внести показания -->
+        <div class="info-block-phoenix mt-3">
+            <h5 class="fw-bold mb-3">Внести показания</h5>
+            <form th:action="@{/web/meters/{id}/readings(id=${meter.id})}" method="post">
+                <div class="mb-2">
+                    <label class="form-label">Дата</label>
+                    <input type="date" name="readingDate" class="form-control" required>
                 </div>
-
-                <!-- Управление тарифами -->
-                <div class="border-top pt-2 mt-3">
-                    <button class="btn btn-outline-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#tariffModal">
-                        <i class="bi bi-gear"></i>️ Управление тарифами
-                    </button>
+                <div class="mb-2">
+                    <label class="form-label">Показание</label>
+                    <input type="number"
+                           th:step="${meter.type.name() == 'ELECTRICITY'} ? '0.1' : '1'"
+                           name="value" class="form-control"
+                           placeholder="Текущее значение" required>
                 </div>
-
-                <!-- Список тарифов -->
-                <div th:if="${!tariffs.isEmpty()}" class="mt-2">
-                    <div th:each="t : ${tariffs}" class="d-flex justify-content-between align-items-center py-2 tariff-item">
-                        <div>
-                            <div class="tariff-value">
-                                <span th:text="${t.tariff} + ' руб.'"></span>
-                                <span th:if="${t.waterDisposalTariff != null}"
-                                      th:text="' + ' + ${t.waterDisposalTariff} + ' руб. (водоотв.)'"></span>
-                                <span th:if="${t.isDefault}" class="badge bg-success ms-1">по умолч.</span>
-                            </div>
-                            <div class="tariff-date" th:text="'с ' + ${t.startDate}"></div>
-                        </div>
-                        <div class="d-flex gap-1">
-                            <form th:if="${!t.isDefault}"
-                                  th:action="@{/web/meters/{mid}/tariffs/{tid}/default(mid=${meter.id}, tid=${t.id})}"
-                                  method="post">
-                                <button class="btn btn-outline-secondary btn-sm">По умолч.</button>
-                            </form>
-                            <form th:action="@{/web/meters/{mid}/tariffs/{tid}/delete(mid=${meter.id}, tid=${t.id})}"
-                                  method="post"
-                                  onsubmit="return confirm('Удалить тариф?')">
-                                <button class="btn btn-outline-danger btn-sm">Удалить</button>
-                            </form>
-                        </div>
-                    </div>
+                <div class="mb-3">
+                    <label class="form-label">Тариф</label>
+                    <select name="tariffId" class="form-select">
+                        <option value="">По умолчанию</option>
+                        <option th:each="t : ${tariffs}"
+                                th:value="${t.id}"
+                                th:selected="${t.isDefault}"
+                                th:text="${t.tariff} + ' — с ' + ${t.startDate} + (${t.isDefault} ? ' [по умолч.]' : '')">
+                        </option>
+                    </select>
                 </div>
-
-                <!-- Удаление счётчика -->
-                <div class="border-top pt-2 mt-3">
-                    <form th:action="@{/web/meters/{id}/delete(id=${meter.id})}" method="post"
-                          onsubmit="return confirm('Удалить счётчик и все показания?')">
-                        <button type="submit" class="btn btn-danger w-100"><i class="bi bi-trash"></i> Удалить счётчик</button>
-                    </form>
-                </div>
-            </div>
+                <button type="submit" class="btn btn-phoenix-primary w-100 text-decoration-none">
+                    Сохранить показание
+                </button>
+            </form>
         </div>
     </div>
 
     <!-- ========== ПРАВАЯ КОЛОНКА ========== -->
-    <div class="right-column">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-clock-history"></i> История показаний</h5>
+    <div class="right-column-phoenix">
+        <!-- График -->
+        <div class="mb-4">
+            <h5 class="fw-bold mb-3">Расход по месяцам</h5>
+            <div id="consumptionChart" class="chart-container"></div>
+        </div>
 
-                <div class="table-responsive">
-                    <table class="table table-hover" th:if="${!readings.isEmpty()}">
-                        <thead class="table-light">
-                        <tr>
-                            <th style="width: 25%;">Дата</th>
-                            <th style="width: 16%;">Показание</th>
-                            <th style="width: 16%;">Потребление</th>
-                            <th style="width: 16%;">Тариф</th>
-                            <th style="width: 25%;">Стоимость</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="r : ${readings}">
-                            <td th:text="${r.readingDate}"></td>
-                            <td>
-                <span th:if="${meter.type.name() == 'ELECTRICITY'}"
-                      th:text="${#numbers.formatDecimal(r.currentValue, 1, 1)}"></span>
-                                <span th:if="${meter.type.name() != 'ELECTRICITY'}"
-                                      th:text="${#numbers.formatInteger(r.currentValue, 0, 'COMMA')}"></span>
-                            </td>
-                            <td>
-                <span th:if="${meter.type.name() == 'ELECTRICITY'}"
-                      th:text="${#numbers.formatDecimal(r.consumption, 1, 1)}"></span>
-                                <span th:if="${meter.type.name() != 'ELECTRICITY'}"
-                                      th:text="${#numbers.formatInteger(r.consumption, 0, 'COMMA')}"></span>
-                            </td>
-                            <td th:text="${r.tariff}"></td>
-                            <td th:text="${r.cost}"></td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
+        <!-- Таблица истории -->
+        <div>
+            <h5 class="fw-bold mb-3">История показаний</h5>
 
-                <div th:if="${readings.isEmpty()}" class="text-center text-muted py-5">
-                    <p>Показаний пока нет. Внесите первое показание.</p>
-                </div>
+            <div class="table-responsive" th:if="${!readings.isEmpty()}">
+                <table class="table table-hover table-phoenix">
+                    <thead>
+                    <tr>
+                        <th style="width: 18%;">Дата</th>
+                        <th style="width: 18%;">Показание</th>
+                        <th style="width: 18%;">Потребление</th>
+                        <th style="width: 18%;">Тариф</th>
+                        <th style="width: 28%;">Стоимость</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${readings}">
+                        <td>
+                            <span class="fw-semibold text-body" th:text="${r.readingDate}"></span>
+                        </td>
+                        <td>
+                        <span th:if="${meter.type.name() == 'ELECTRICITY'}"
+                              th:text="${#numbers.formatDecimal(r.currentValue, 1, 1)}"></span>
+                            <span th:if="${meter.type.name() != 'ELECTRICITY'}"
+                                  th:text="${#numbers.formatInteger(r.currentValue, 0, 'COMMA')}"></span>
+                        </td>
+                        <td>
+                        <span th:if="${meter.type.name() == 'ELECTRICITY'}"
+                              th:text="${#numbers.formatDecimal(r.consumption, 1, 1)}"></span>
+                            <span th:if="${meter.type.name() != 'ELECTRICITY'}"
+                                  th:text="${#numbers.formatInteger(r.consumption, 0, 'COMMA')}"></span>
+                        </td>
+                        <td>
+                            <span class="text-muted" th:text="${r.tariff}"></span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-body" th:text="${r.cost}"></span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${readings.isEmpty()}" class="text-center text-muted py-5">
+                <p>Показаний пока нет. Внесите первое показание.</p>
             </div>
         </div>
+
+
     </div>
 </div>
 
-<!-- Модальное окно: Добавить тариф (Bootstrap 5) -->
+<!-- Модальное окно: Добавить тариф -->
 <div class="modal fade" id="tariffModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -191,7 +245,7 @@
                         <label class="form-label">Тариф (руб.)</label>
                         <input type="number" step="0.01" name="tariff" class="form-control" placeholder="0.00" required>
                     </div>
-                    <div class="mb-3" th:if="${meter.type == 'COLD_WATER' || meter.type == 'HOT_WATER'}">
+                    <div class="mb-3" th:if="${meter.type.name() == 'COLD_WATER' || meter.type.name() == 'HOT_WATER'}">
                         <label class="form-label">Тариф водоотведения (руб.)</label>
                         <input type="number" step="0.01" name="waterDisposalTariff" class="form-control" placeholder="0.00">
                     </div>
@@ -205,15 +259,84 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="submit" class="btn btn-primary">Добавить тариф</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-phoenix-primary text-decoration-none">Добавить тариф</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Bootstrap JS (нужен для модалки) -->
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var chartDom = document.getElementById('consumptionChart');
+        if (!chartDom) return;
+
+        var myChart = echarts.init(chartDom);
+
+        fetch('/api/v1/statistics/meters/' + '[[${meter.id}]]' + '/chart')
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (!data || data.length === 0) {
+                    chartDom.innerHTML = '<p class="text-center text-muted py-5">Нет данных для отображения</p>';
+                    return;
+                }
+
+                var months = data.map(function(item) { return item.month; });
+                var consumptions = data.map(function(item) { return item.consumption; });
+                var unit = '[[${meter.type.name() == "ELECTRICITY" ? "кВт·ч" : "м³"}]]';
+
+                var option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function(params) {
+                            var p = params[0];
+                            return p.axisValue + '<br/>' +
+                                p.marker + ' Расход: <strong>' + p.value + ' ' + unit + '</strong>';
+                        }
+                    },
+                    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                    xAxis: {
+                        type: 'category',
+                        data: months,
+                        boundaryGap: false,
+                        axisLine: { lineStyle: { color: '#d8e2ef' } },
+                        axisTick: { show: false },
+                        axisLabel: { color: '#6c757d', fontSize: 12 }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: unit,
+                        nameTextStyle: { color: '#6c757d', fontSize: 12 },
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        splitLine: { lineStyle: { color: '#f0f2f5' } },
+                        axisLabel: { color: '#6c757d', fontSize: 12 }
+                    },
+                    series: [{
+                        name: 'Расход',
+                        type: 'line',
+                        smooth: true,
+                        data: consumptions,
+                        lineStyle: { color: '#3874ff', width: 2 },
+                        itemStyle: { color: '#3874ff' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(56, 116, 255, 0.15)' },
+                                { offset: 1, color: 'rgba(56, 116, 255, 0.01)' }
+                            ])
+                        },
+                        symbol: 'circle',
+                        symbolSize: 8
+                    }]
+                };
+
+                myChart.setOption(option);
+                window.addEventListener('resize', function() { myChart.resize(); });
+            });
+    });
+</script>
 </body>
+
 </html>

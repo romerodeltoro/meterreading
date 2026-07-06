@@ -26,7 +26,7 @@ public class SecurityConfig {
         http
                 .userDetailsService(userDetailsService)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/webjars/**", "/register", "/login").permitAll()
+                        .requestMatchers("/css/**", "/webjars/**", "/register", "/login", "/forgot-password").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
