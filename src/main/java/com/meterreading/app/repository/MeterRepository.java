@@ -1,4 +1,3 @@
-// MeterRepository.java
 package com.meterreading.app.repository;
 
 import com.meterreading.app.entity.Meter;
@@ -7,5 +6,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface MeterRepository extends JpaRepository<Meter, UUID> {
-    List<Meter> findAllByOrderByCreatedAtDesc();
+    List<Meter> findByUserIdOrderByCreatedAtDesc(UUID userId);
 }

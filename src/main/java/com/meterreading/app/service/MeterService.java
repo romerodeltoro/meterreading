@@ -6,6 +6,7 @@ import com.meterreading.app.dto.response.MeterResponse;
 import com.meterreading.app.entity.Meter;
 import com.meterreading.app.entity.Reading;
 import com.meterreading.app.entity.TariffHistory;
+import com.meterreading.app.entity.User;
 import com.meterreading.app.entity.MeterType;
 import com.meterreading.app.exception.MeterNotFoundException;
 import com.meterreading.app.repository.MeterRepository;
@@ -31,8 +32,8 @@ public class MeterService {
     private final ReadingRepository readingRepository;
     private final TariffService tariffService;
 
-    public List<MeterResponse> getAllMeters() {
-        return meterRepository.findAllByOrderByCreatedAtDesc()
+    public List<MeterResponse> getAllMeters(UUID userId) {
+        return meterRepository.findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
                 .map(meter -> {
                     var tariff = tariffService.getDefaultTariff(meter.getId());
@@ -45,8 +46,8 @@ public class MeterService {
                 .collect(Collectors.toList());
     }
 
-    public MeterResponse getMeterById(UUID id) {
-        Meter meter = findMeterById(id);
+    public MeterResponse getMeterById(UUID id, UUID userId) {
+        Meter meter = findMeterByIdAndCheckAccess(id, userId);
         var tariff = tariffService.getDefaultTariff(id);
         var lastReading = readingRepository
                 .findTopByMeterIdOrderByReadingDateDesc(id)
@@ -56,8 +57,9 @@ public class MeterService {
     }
 
     @Transactional
-    public MeterResponse createMeter(MeterCreateRequest request) {
+    public MeterResponse createMeter(MeterCreateRequest request, User user) {
         Meter meter = Meter.builder()
+                .user(user)
                 .type(request.getType())
                 .name(request.getName())
                 .serialNumber(request.getSerialNumber())
@@ -72,15 +74,15 @@ public class MeterService {
                 true
         );
 
-        log.info("Created meter: id={}, tariff={}, waterDisposal={}",
-                meter.getId(), tariff.getTariff(), tariff.getWaterDisposalTariff());
+        log.info("Created meter: id={}, userId={}, tariff={}, waterDisposal={}",
+                meter.getId(), user.getId(), tariff.getTariff(), tariff.getWaterDisposalTariff());
 
         return toResponse(meter, tariff, null);
     }
 
     @Transactional
-    public MeterResponse updateMeter(UUID id, MeterUpdateRequest request) {
-        Meter meter = findMeterById(id);
+    public MeterResponse updateMeter(UUID id, MeterUpdateRequest request, UUID userId) {
+        Meter meter = findMeterByIdAndCheckAccess(id, userId);
 
         if (request.getName() != null) {
             meter.setName(request.getName());
@@ -114,11 +116,28 @@ public class MeterService {
     }
 
     @Transactional
-    public void deleteMeter(UUID id) {
-        Meter meter = findMeterById(id);
+    public void deleteMeter(UUID id, UUID userId) {
+        Meter meter = findMeterByIdAndCheckAccess(id, userId);
         meterRepository.delete(meter);
     }
 
+    /**
+     * Находит счётчик и проверяет, принадлежит ли он пользователю.
+     */
+    public Meter findMeterByIdAndCheckAccess(UUID id, UUID userId) {
+        Meter meter = meterRepository.findById(id)
+                .orElseThrow(() -> new MeterNotFoundException(id));
+
+        if (!meter.getUser().getId().equals(userId)) {
+            throw new MeterNotFoundException(id); // Не говорим, что счётчик существует, но у другого пользователя
+        }
+
+        return meter;
+    }
+
+    /**
+     * Находит счётчик без проверки доступа (для внутреннего использования).
+     */
     public Meter findMeterById(UUID id) {
         return meterRepository.findById(id)
                 .orElseThrow(() -> new MeterNotFoundException(id));
