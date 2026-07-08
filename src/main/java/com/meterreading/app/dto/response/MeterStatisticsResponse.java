@@ -1,7 +1,7 @@
 // MeterStatisticsResponse.java
 package com.meterreading.app.dto.response;
 
-import com.meterreading.app.entity.MeterType;
+import com.meterreading.app.entity.enums.MeterType;
 import lombok.Builder;
 import lombok.Data;
 import java.math.BigDecimal;

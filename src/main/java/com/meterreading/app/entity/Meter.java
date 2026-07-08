@@ -1,5 +1,6 @@
 package com.meterreading.app.entity;
 
+import com.meterreading.app.entity.enums.MeterType;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;

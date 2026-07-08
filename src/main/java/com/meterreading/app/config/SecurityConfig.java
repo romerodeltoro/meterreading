@@ -26,6 +26,7 @@ public class SecurityConfig {
         http
                 .userDetailsService(userDetailsService)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/css/**", "/webjars/**", "/login", "/forgot-password").permitAll()
                         .anyRequest().authenticated()
                 )

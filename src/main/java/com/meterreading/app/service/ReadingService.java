@@ -5,7 +5,7 @@ import com.meterreading.app.dto.response.ReadingResponse;
 import com.meterreading.app.entity.Meter;
 import com.meterreading.app.entity.Reading;
 import com.meterreading.app.entity.TariffHistory;
-import com.meterreading.app.entity.MeterType;
+import com.meterreading.app.entity.enums.MeterType;
 import com.meterreading.app.exception.InvalidReadingException;
 import com.meterreading.app.exception.MeterNotFoundException;
 import com.meterreading.app.repository.MeterRepository;
