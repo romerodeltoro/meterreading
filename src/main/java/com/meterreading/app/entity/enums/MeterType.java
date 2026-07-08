@@ -1,4 +1,4 @@
-package com.meterreading.app.entity;
+package com.meterreading.app.entity.enums;
 
 public enum MeterType {
     ELECTRICITY,

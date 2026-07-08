@@ -1,6 +1,6 @@
 package com.meterreading.app.dto.request;
 
-import com.meterreading.app.entity.MeterType;
+import com.meterreading.app.entity.enums.MeterType;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import java.math.BigDecimal;

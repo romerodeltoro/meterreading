@@ -1,5 +1,6 @@
 package com.meterreading.app.entity;
 
+import com.meterreading.app.entity.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -33,6 +34,11 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Meter> meters = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 20)
+    @Builder.Default
+    private Role role = Role.USER;
 
     @PrePersist
     protected void onCreate() {

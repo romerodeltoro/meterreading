@@ -1,6 +1,7 @@
 package com.meterreading.app.config;
 
 import com.meterreading.app.entity.User;
+import com.meterreading.app.entity.enums.Role;
 import com.meterreading.app.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -16,14 +17,14 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!userRepository.existsByUsername("admin")) {
-            User user = User.builder()
+/*        if (!userRepository.existsByUsername("admin")) {
+            User admin = User.builder()
                     .username("admin")
                     .password(passwordEncoder.encode("admin"))
-                    .email("admin@example.com")
+                    .email("admin@admin.com")
+                    .role(Role.ADMIN)
                     .build();
-            userRepository.save(user);
-            System.out.println("Created default user: admin / admin");
-        }
+            userRepository.save(admin);
+        }*/
     }
 }

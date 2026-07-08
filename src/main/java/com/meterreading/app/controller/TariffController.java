@@ -1,8 +1,14 @@
 package com.meterreading.app.controller;
 
+import com.meterreading.app.dto.request.MeterUpdateRequest;
 import com.meterreading.app.dto.request.TariffCreateRequest;
+import com.meterreading.app.entity.User;
+import com.meterreading.app.service.MeterService;
 import com.meterreading.app.service.TariffService;
+import com.meterreading.app.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -15,6 +21,8 @@ import java.util.UUID;
 public class TariffController {
 
     private final TariffService tariffService;
+    private final UserService userService;
+    private final MeterService meterService;
 
     @PostMapping("/meters/{meterId}/tariffs")
     public String addTariff(@PathVariable UUID meterId,
@@ -46,6 +54,17 @@ public class TariffController {
                                RedirectAttributes redirectAttributes) {
         tariffService.deleteTariff(tariffId);
         redirectAttributes.addFlashAttribute("success", "Тариф удалён");
+        return "redirect:/web/meters/" + meterId;
+    }
+
+    @PostMapping("/meters/{meterId}/edit")
+    public String editMeter(@PathVariable UUID meterId,
+                            @ModelAttribute MeterUpdateRequest request,
+                            @AuthenticationPrincipal UserDetails userDetails,
+                            RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername());
+        meterService.updateMeter(meterId, request, user.getId());
+        redirectAttributes.addFlashAttribute("success", "Счётчик обновлён");
         return "redirect:/web/meters/" + meterId;
     }
 }
