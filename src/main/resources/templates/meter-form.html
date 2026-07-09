@@ -72,16 +72,7 @@
                         <input type="text" name="serialNumber" class="form-control"
                                placeholder="Серийный номер">
                     </div>
-                    <div class="mb-3">
-                        <label id="tariffLabel" class="form-label">Тариф (руб.)</label>
-                        <input type="number" step="0.01" name="initialTariff" class="form-control"
-                               placeholder="0.00" required>
-                    </div>
-                    <div id="waterDisposalBlock" class="water-tariffs mb-3">
-                        <label class="form-label">Тариф водоотведения (руб.)</label>
-                        <input type="number" step="0.01" name="initialWaterDisposalTariff"
-                               class="form-control" placeholder="0.00">
-                    </div>
+
                     <button type="submit" class="btn btn-primary w-100">Добавить счётчик</button>
                 </form>
             </div>
@@ -89,20 +80,7 @@
     </div>
 </div>
 
-<script>
-    function toggleWaterTariffs() {
-        const type = document.getElementById('meterType').value;
-        const waterBlock = document.getElementById('waterDisposalBlock');
-        const tariffLabel = document.getElementById('tariffLabel');
-        if (type === 'COLD_WATER' || type === 'HOT_WATER') {
-            waterBlock.classList.add('show');
-            tariffLabel.textContent = 'Тариф водоснабжения (руб.)';
-        } else {
-            waterBlock.classList.remove('show');
-            tariffLabel.textContent = 'Тариф (руб.)';
-        }
-    }
-</script>
+
 </body>
 
 </html>

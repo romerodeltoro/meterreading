@@ -38,7 +38,7 @@ public class StatisticsService {
 
     private MeterStatisticsResponse buildStatistics(Meter meter) {
         List<Reading> readings = readingRepository
-                .findByMeterIdOrderByReadingDateAsc(meter.getId());
+                .findByMeterIdOrderByReadingDateDesc(meter.getId());
 
         BigDecimal totalConsumption = BigDecimal.ZERO;
         BigDecimal totalCost = BigDecimal.ZERO;

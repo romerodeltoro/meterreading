@@ -35,7 +35,7 @@ public class ReadingService {
     public List<ReadingResponse> getReadingHistory(UUID meterId) {
         Meter meter = findMeterById(meterId);
         List<Reading> readings = readingRepository
-                .findByMeterIdOrderByReadingDateAsc(meterId);
+                .findByMeterIdOrderByReadingDateDesc(meterId);
 
         List<ReadingResponse> responses = new ArrayList<>();
         BigDecimal previousValue = null;
@@ -76,12 +76,7 @@ public class ReadingService {
         BigDecimal consumption = request.getValue().subtract(previousValue);
 
         // Выбираем тариф
-        TariffHistory selectedTariff;
-        if (request.getTariffId() != null) {
-            selectedTariff = tariffService.getTariffById(request.getTariffId());
-        } else {
-            selectedTariff = tariffService.getDefaultTariff(meterId).orElse(null);
-        }
+        TariffHistory selectedTariff = tariffService.getActiveTariffForDate(meterId, request.getReadingDate());
 
         boolean isWaterMeter = meter.getType() == MeterType.COLD_WATER
                 || meter.getType() == MeterType.HOT_WATER;

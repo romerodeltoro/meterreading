@@ -11,6 +11,8 @@ import java.util.UUID;
 
 public interface ReadingRepository extends JpaRepository<Reading, UUID> {
 
+    List<Reading> findByMeterIdOrderByReadingDateDesc(UUID meterId);
+
     List<Reading> findByMeterIdOrderByReadingDateAsc(UUID meterId);
 
     Optional<Reading> findByMeterIdAndReadingDate(UUID meterId, LocalDate readingDate);
