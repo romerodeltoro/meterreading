@@ -309,28 +309,47 @@
         fetch('/api/v1/statistics/meters/' + '[[${meter.id}]]' + '/chart')
             .then(function(response) { return response.json(); })
             .then(function(data) {
-                if (!data || data.length === 0) {
+                if (!data || !data.series || data.series.length === 0) {
                     chartDom.innerHTML = '<p class="text-center text-muted py-5">Нет данных для отображения</p>';
                     return;
                 }
 
-                var months = data.map(function(item) { return item.month; });
-                var consumptions = data.map(function(item) { return item.consumption; });
-                var unit = '[[${meter.type.name() == "ELECTRICITY" ? "кВт·ч" : "м³"}]]';
+                var seriesData = data.series.map(function(s) {
+                    return {
+                        name: s.name,
+                        type: 'line',
+                        data: s.data,
+                        smooth: true,
+                        connectNulls: true,
+                        lineStyle: { color: s.color, width: 2 },
+                        itemStyle: { color: s.color },
+                        symbol: 'circle',
+                        symbolSize: 6
+                    };
+                });
 
                 var option = {
                     tooltip: {
                         trigger: 'axis',
                         formatter: function(params) {
-                            var p = params[0];
-                            return p.axisValue + '<br/>' +
-                                p.marker + ' Расход: <strong>' + p.value + ' ' + unit + '</strong>';
+                            var filtered = params.filter(function(p) { return p.value != null; });
+                            if (filtered.length === 0) return '';
+                            var result = filtered[0].axisValue + '<br/>';
+                            filtered.forEach(function(p) {
+                                result += p.marker + ' ' + p.seriesName + ': <strong>' + p.value + ' ' + data.unit + '</strong><br/>';
+                            });
+                            return result;
                         }
                     },
-                    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                    legend: {
+                        data: data.series.map(function(s) { return s.name; }),
+                        bottom: 0,
+                        textStyle: { color: '#6c757d', fontSize: 12 }
+                    },
+                    grid: { left: '3%', right: '4%', bottom: '12%', top: '5%', containLabel: true },
                     xAxis: {
                         type: 'category',
-                        data: months,
+                        data: data.months,
                         boundaryGap: false,
                         axisLine: { lineStyle: { color: '#d8e2ef' } },
                         axisTick: { show: false },
@@ -338,29 +357,14 @@
                     },
                     yAxis: {
                         type: 'value',
-                        name: unit,
+                        name: data.unit,
                         nameTextStyle: { color: '#6c757d', fontSize: 12 },
                         axisLine: { show: false },
                         axisTick: { show: false },
                         splitLine: { lineStyle: { color: '#f0f2f5' } },
                         axisLabel: { color: '#6c757d', fontSize: 12 }
                     },
-                    series: [{
-                        name: 'Расход',
-                        type: 'line',
-                        smooth: true,
-                        data: consumptions,
-                        lineStyle: { color: '#3874ff', width: 2 },
-                        itemStyle: { color: '#3874ff' },
-                        areaStyle: {
-                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                                { offset: 0, color: 'rgba(56, 116, 255, 0.15)' },
-                                { offset: 1, color: 'rgba(56, 116, 255, 0.01)' }
-                            ])
-                        },
-                        symbol: 'circle',
-                        symbolSize: 8
-                    }]
+                    series: seriesData
                 };
 
                 myChart.setOption(option);

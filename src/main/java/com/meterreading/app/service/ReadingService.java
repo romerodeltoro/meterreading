@@ -35,7 +35,7 @@ public class ReadingService {
     public List<ReadingResponse> getReadingHistory(UUID meterId) {
         Meter meter = findMeterById(meterId);
         List<Reading> readings = readingRepository
-                .findByMeterIdOrderByReadingDateAsc(meterId);
+                .findByMeterIdOrderByReadingDateDesc(meterId);
 
         List<ReadingResponse> responses = new ArrayList<>();
         BigDecimal previousValue = null;
