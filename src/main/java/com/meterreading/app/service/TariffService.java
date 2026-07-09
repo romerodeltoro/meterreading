@@ -1,7 +1,11 @@
 package com.meterreading.app.service;
 
 import com.meterreading.app.entity.Meter;
+import com.meterreading.app.entity.Reading;
 import com.meterreading.app.entity.TariffHistory;
+import com.meterreading.app.entity.enums.MeterType;
+import com.meterreading.app.repository.MeterRepository;
+import com.meterreading.app.repository.ReadingRepository;
 import com.meterreading.app.repository.TariffHistoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +25,8 @@ import java.util.UUID;
 public class TariffService {
 
     private final TariffHistoryRepository tariffHistoryRepository;
+    private final ReadingRepository readingRepository;
+    private final MeterRepository meterRepository;
 
     public List<TariffHistory> getTariffs(UUID meterId) {
         return tariffHistoryRepository.findByMeterIdOrderByStartDateDesc(meterId);
@@ -102,5 +108,48 @@ public class TariffService {
         }
 
         return new BigDecimal[]{appliedTariff, cost};
+    }
+
+    @Transactional
+    public void recalculateReadingsForMeter(UUID meterId) {
+        Meter meter = meterRepository.findById(meterId).orElseThrow();
+        boolean isWaterMeter = meter.getType() == MeterType.COLD_WATER
+                || meter.getType() == MeterType.HOT_WATER;
+
+        List<Reading> readings = readingRepository
+                .findByMeterIdOrderByReadingDateAsc(meterId);
+
+        BigDecimal previousValue = null;
+
+        for (Reading reading : readings) {
+            BigDecimal consumption = previousValue == null
+                    ? BigDecimal.ZERO
+                    : reading.getValue().subtract(previousValue);
+
+            TariffHistory tariff = getActiveTariffForDate(meterId, reading.getReadingDate());
+            BigDecimal[] result = calculateCost(tariff, consumption, isWaterMeter);
+
+            reading.setConsumption(consumption);
+            reading.setTariff(result[0]);
+            reading.setCost(result[1]);
+            readingRepository.save(reading);
+
+            previousValue = reading.getValue();
+        }
+    }
+
+    public TariffHistory getActiveTariffForDate(UUID meterId, LocalDate date) {
+        List<TariffHistory> tariffs = tariffHistoryRepository
+                .findByMeterIdOrderByStartDateAsc(meterId);
+
+        TariffHistory active = null;
+        for (TariffHistory t : tariffs) {
+            if (!t.getStartDate().isAfter(date)) {
+                active = t;
+            } else {
+                break;
+            }
+        }
+        return active;
     }
 }

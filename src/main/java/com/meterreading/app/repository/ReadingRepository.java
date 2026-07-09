@@ -13,6 +13,8 @@ public interface ReadingRepository extends JpaRepository<Reading, UUID> {
 
     List<Reading> findByMeterIdOrderByReadingDateDesc(UUID meterId);
 
+    List<Reading> findByMeterIdOrderByReadingDateAsc(UUID meterId);
+
     Optional<Reading> findByMeterIdAndReadingDate(UUID meterId, LocalDate readingDate);
 
     @Query("SELECT r FROM Reading r WHERE r.meter.id = :meterId " +

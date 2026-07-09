@@ -38,4 +38,7 @@ public interface TariffHistoryRepository extends JpaRepository<TariffHistory, UU
         ORDER BY t.startDate DESC
     """)
     List<TariffHistory> findActiveTariffs(@Param("meterId") UUID meterId, @Param("date") LocalDate date);
+
+    List<TariffHistory> findByMeterIdOrderByStartDateAsc(UUID meterId);
+
 }

@@ -35,6 +35,7 @@ public class TariffController {
                 request.getStartDate(),
                 request.isDefault()
         );
+        tariffService.recalculateReadingsForMeter(meterId);
         redirectAttributes.addFlashAttribute("success", "Тариф добавлен");
         return "redirect:/web/meters/" + meterId;
     }

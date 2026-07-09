@@ -76,12 +76,7 @@ public class ReadingService {
         BigDecimal consumption = request.getValue().subtract(previousValue);
 
         // Выбираем тариф
-        TariffHistory selectedTariff;
-        if (request.getTariffId() != null) {
-            selectedTariff = tariffService.getTariffById(request.getTariffId());
-        } else {
-            selectedTariff = tariffService.getDefaultTariff(meterId).orElse(null);
-        }
+        TariffHistory selectedTariff = tariffService.getActiveTariffForDate(meterId, request.getReadingDate());
 
         boolean isWaterMeter = meter.getType() == MeterType.COLD_WATER
                 || meter.getType() == MeterType.HOT_WATER;
