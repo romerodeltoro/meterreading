@@ -66,18 +66,8 @@ public class MeterService {
                 .build();
         meter = meterRepository.save(meter);
 
-        TariffHistory tariff = tariffService.createTariff(
-                meter.getId(),
-                request.getInitialTariff(),
-                isWaterMeter(meter) ? request.getInitialWaterDisposalTariff() : null,
-                LocalDate.now(),
-                true
-        );
-
-        log.info("Created meter: id={}, userId={}, tariff={}, waterDisposal={}",
-                meter.getId(), user.getId(), tariff.getTariff(), tariff.getWaterDisposalTariff());
-
-        return toResponse(meter, tariff, null);
+        log.info("Created meter: id={}, userId={}", meter.getId(), user.getId());
+        return toResponse(meter, null, null);
     }
 
     @Transactional
